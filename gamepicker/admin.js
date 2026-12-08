@@ -86,7 +86,6 @@ function refreshSummary(row) {
 
 function renderSettings() {
   $('#s-name').value = settings.name || '';
-  $('#s-whatsapp').value = settings.whatsapp || '';
   $('#s-currency').value = settings.currency || '';
   $('#shop-name').textContent = settings.name || 'مكتبة ألعاب PS4';
 }
@@ -110,7 +109,6 @@ function currentState() {
     games: collectGames(),
     settings: {
       name: $('#s-name').value.trim(),
-      whatsapp: $('#s-whatsapp').value.trim(),
       currency: $('#s-currency').value.trim(),
     },
   });
@@ -204,7 +202,6 @@ async function boot() {
     }
     const nextSettings = {
       name: $('#s-name').value.trim(),
-      whatsapp: $('#s-whatsapp').value.trim(),
       currency: $('#s-currency').value.trim(),
     };
 

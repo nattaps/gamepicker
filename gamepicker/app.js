@@ -1,5 +1,6 @@
 const CART_KEY = 'ps4_cart';
 const NAME_KEY = 'ps4_name';
+const PHONE_KEY = 'ps4_phone';
 const state = { games: [], settings: {}, cart: readCart(), query: '', category: '', telegram: false };
 
 const $ = (sel) => document.querySelector(sel);
@@ -18,6 +19,10 @@ function readCart() {
 
 function writeCart() {
   try { localStorage.setItem(CART_KEY, JSON.stringify(state.cart)); } catch {}
+}
+
+function saveLocal(key, value) {
+  try { localStorage.setItem(key, value); } catch {}
 }
 
 function visibleGames() {
@@ -54,23 +59,31 @@ function renderGames() {
 function renderCart() {
   const lines = Lib.cartLines(state.cart, state.games);
   const count = lines.reduce((sum, line) => sum + line.qty, 0);
+  const total = Lib.cartTotal(state.cart, state.games);
+  const label = count ? `${count} ${count === 1 ? 'لعبة' : 'ألعاب'}` : 'السلة';
 
-  $('#cart-count').textContent = `${count} ${count === 1 ? 'لعبة' : 'ألعاب'}`;
-  $('#cart-total').textContent = Lib.money(Lib.cartTotal(state.cart, state.games), state.settings.currency);
-  $('#send-order').disabled = !lines.length;
-  $('#send-telegram').disabled = !lines.length;
+  $('#cart-count').textContent = label;
+  $('#fab-count').textContent = label;
+  $('#fab-total').textContent = count ? Lib.money(total, state.settings.currency) : '';
+  $('#cart-total').textContent = Lib.money(total, state.settings.currency);
+  $('#send-order').disabled = !lines.length || !state.telegram;
 
   $('#cart-items').innerHTML = lines.length
     ? lines.map((line) => `
       <div class="cart-item">
-        <span>${esc(line.title)}</span>
-        <div class="qty-controls">
-          <button type="button" data-dec="${esc(line.id)}" aria-label="تقليل">−</button>
-          <b>${line.qty}</b>
-          <button type="button" data-inc="${esc(line.id)}" aria-label="زيادة">+</button>
+        <div class="cart-thumb">${line.image ? `<img src="${esc(Lib.thumb(line.image))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</div>
+        <div class="cart-line">
+          <span class="cart-title">${esc(line.title)}</span>
+          <div class="qty-controls">
+            <button type="button" data-dec="${esc(line.id)}" aria-label="تقليل">−</button>
+            <b>${line.qty}</b>
+            <button type="button" data-inc="${esc(line.id)}" aria-label="زيادة">+</button>
+          </div>
         </div>
-        <strong>${Lib.money(line.lineTotal, state.settings.currency)}</strong>
-        <button class="remove-btn" type="button" data-del="${esc(line.id)}">حذف</button>
+        <div class="cart-side">
+          <strong>${Lib.money(line.lineTotal, state.settings.currency)}</strong>
+          <button class="remove-btn" type="button" data-del="${esc(line.id)}">حذف</button>
+        </div>
       </div>`).join('')
     : '<p class="muted">ما اخترت أي لعبة بعد.</p>';
 }
@@ -81,6 +94,27 @@ function setNotice(message, type) {
   el.className = `notice ${type || ''}`;
 }
 
+function setCart(open) {
+  $('#cart-drawer').classList.toggle('open', open);
+  $('#cart-drawer').setAttribute('aria-hidden', String(!open));
+  $('#cart-backdrop').classList.toggle('hidden', !open);
+  $('#cart-fab').setAttribute('aria-expanded', String(open));
+  document.body.style.overflow = open ? 'hidden' : '';
+  if (open) setTimeout(() => $('#cart-close').focus(), 0);
+  else $('#cart-fab').focus();
+}
+
+function addToCart(id) {
+  state.cart[id] = (state.cart[id] || 0) + 1;
+  writeCart();
+  renderCart();
+
+  const fab = $('#cart-fab');
+  fab.classList.remove('pulse');
+  void fab.offsetWidth;
+  fab.classList.add('pulse');
+}
+
 function changeQty(id, delta) {
   const next = (state.cart[id] || 0) + delta;
   if (next > 0) state.cart[id] = next;
@@ -89,32 +123,11 @@ function changeQty(id, delta) {
   renderCart();
 }
 
-function addToCart(id) {
-  state.cart[id] = (state.cart[id] || 0) + 1;
-  writeCart();
-  renderCart();
-  setNotice('أضفنا اللعبة إلى السلة.', 'success');
-}
-
-function sendOrder() {
-  const text = Lib.orderText(state.cart, state.games, state.settings, $('#customer').value, $('#phone').value);
-  if (!text) return;
-
-  const phone = String(state.settings.whatsapp || '').replace(/\D/g, '');
-  if (!phone) {
-    setNotice('رقم واتساب المحل غير مضبوط. اطلب من صاحب المحل إضافته من صفحة الإدارة.', 'error');
-    return;
-  }
-
-  setNotice('فتحنا واتساب. أرسل الرسالة لإكمال الطلب.', 'success');
-  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
-}
-
-async function sendTelegram() {
+async function sendOrder() {
   const items = Lib.cartLines(state.cart, state.games).map((line) => ({ id: line.id, qty: line.qty }));
   if (!items.length) return;
 
-  const button = $('#send-telegram');
+  const button = $('#send-order');
   button.disabled = true;
   button.textContent = 'جارٍ الإرسال...';
 
@@ -124,13 +137,17 @@ async function sendTelegram() {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ customer: $('#customer').value, phone: $('#phone').value, items }),
     });
-    if (!res.ok) throw new Error('failed');
-    setNotice('وصل طلبك إلى المحل عبر تيليجرام. راح يتواصلون وياك.', 'success');
+    if (!res.ok) throw new Error(String(res.status));
+
+    state.cart = {};
+    writeCart();
+    renderCart();
+    setNotice('وصل طلبك إلى المحل. راح يتواصلون وياك قريباً.', 'success');
   } catch {
-    setNotice('تعذّر الإرسال عبر تيليجرام. جرّب واتساب.', 'error');
+    setNotice('تعذّر الإرسال. تحقق من اتصالك وحاول مرة أخرى.', 'error');
   } finally {
-    button.disabled = !Lib.cartLines(state.cart, state.games).length;
-    button.textContent = 'إرسال عبر تيليجرام';
+    button.textContent = 'إرسال الطلب';
+    renderCart();
   }
 }
 
@@ -162,14 +179,23 @@ function bindEvents() {
     }
   });
 
+  $('#cart-fab').addEventListener('click', () => setCart(true));
+  $('#cart-close').addEventListener('click', () => setCart(false));
+  $('#cart-backdrop').addEventListener('click', () => setCart(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('#cart-drawer').classList.contains('open')) setCart(false);
+  });
+
   $('#send-order').addEventListener('click', sendOrder);
-  $('#send-telegram').addEventListener('click', sendTelegram);
 
   const name = $('#customer');
-  try { name.value = localStorage.getItem(NAME_KEY) || ''; } catch {}
-  name.addEventListener('input', () => {
-    try { localStorage.setItem(NAME_KEY, name.value); } catch {}
-  });
+  const phone = $('#phone');
+  try {
+    name.value = localStorage.getItem(NAME_KEY) || '';
+    phone.value = localStorage.getItem(PHONE_KEY) || '';
+  } catch {}
+  name.addEventListener('input', () => saveLocal(NAME_KEY, name.value));
+  phone.addEventListener('input', () => saveLocal(PHONE_KEY, phone.value));
 }
 
 async function boot() {
@@ -189,7 +215,7 @@ async function boot() {
 
   $('#shop-name').textContent = state.settings.name || 'مكتبة ألعاب PS4';
   document.title = $('#shop-name').textContent;
-  $('#send-telegram').classList.toggle('hidden', !state.telegram);
+  if (!state.telegram) $('#order-hint').textContent = 'إرسال الطلبات غير مفعّل حالياً. تواصل مع المحل.';
 
   const existing = new Set(state.games.map((game) => game.id));
   for (const id of Object.keys(state.cart)) {

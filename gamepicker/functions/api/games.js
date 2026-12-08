@@ -2,7 +2,7 @@ const MAX_GAMES = 500;
 
 const DEFAULT_STORE = {
   games: [],
-  settings: { name: 'مكتبة ألعاب PS4', whatsapp: '', currency: 'د.ع' },
+  settings: { name: 'مكتبة ألعاب PS4', currency: 'د.ع' },
 };
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -30,16 +30,15 @@ function cleanStore(input) {
     }).filter((game) => game.title),
     settings: {
       name: text(settings.name, 120) || DEFAULT_STORE.settings.name,
-      whatsapp: text(settings.whatsapp, 30),
       currency: text(settings.currency, 10) || DEFAULT_STORE.settings.currency,
     },
   };
 }
 
-// Customers must never see the hard-drive column; it only travels in the order message.
+// The hard drive stays server-side; only the Telegram order message shows it.
 const publicView = (data) => ({
   settings: data.settings,
-  games: data.games.map(({ id, title, price, category, image, drive }) => ({ id, title, price, category, image, drive })),
+  games: data.games.map(({ id, title, price, category, image }) => ({ id, title, price, category, image })),
 });
 
 async function readStore(env) {

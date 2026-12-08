@@ -75,7 +75,7 @@ input:focus, select:focus { border-color: #555; }
 }
 .add-btn { font-size: 13px; }
 
-.cart-box, .form-card {
+.form-card {
   background: #fff;
   border: 1px solid #e6e8ec;
   border-radius: 10px;
@@ -95,14 +95,21 @@ input:focus, select:focus { border-color: #555; }
 .field-label { display: block; margin: 12px 0 6px; }
 .cart-items { margin: 10px 0; }
 .cart-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   padding: 10px 0;
   border-bottom: 1px solid #eee;
   font-size: 13px;
 }
+.cart-thumb { width: 44px; aspect-ratio: 3 / 4; border-radius: 6px; background: #e8e9ec; overflow: hidden; }
+.cart-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cart-line { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cart-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cart-line .qty-controls { align-self: flex-start; }
+.cart-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.cart-side strong { color: #16834b; white-space: nowrap; }
 .qty-controls { display: flex; align-items: center; gap: 8px; }
 .qty-controls button {
   border: 1px solid #ddd;
@@ -126,8 +133,6 @@ input:focus, select:focus { border-color: #555; }
   cursor: pointer;
 }
 .send-btn:disabled { opacity: .45; cursor: default; }
-.send-btn + .send-btn { margin-top: 8px; }
-.telegram-btn { background: #229ed9; }
 .save-btn { width: auto; min-width: 180px; }
 .remove-btn { border: 0; background: none; color: #b42318; font: inherit; cursor: pointer; padding: 4px; }
 .tiny-note { line-height: 1.7; }
@@ -179,6 +184,55 @@ input:focus, select:focus { border-color: #555; }
 .qr-card img { display: block; margin: 10px auto; }
 .qr-card strong { direction: ltr; display: block; font-size: 14px; }
 
+/* floating cart + drawer */
+.cart-fab {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 18px;
+  background: #16834b;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .22);
+}
+.fab-icon { font-size: 20px; line-height: 1; }
+.fab-text { display: flex; flex-direction: column; line-height: 1.3; text-align: start; }
+.fab-text small { font-weight: 400; font-size: 12px; opacity: .9; }
+.cart-fab.pulse { animation: fab-pulse .35s ease; }
+@keyframes fab-pulse { 50% { transform: scale(1.08); } }
+
+.cart-backdrop { position: fixed; inset: 0; background: rgba(15, 20, 28, .45); z-index: 30; }
+.cart-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 40;
+  width: min(390px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  visibility: hidden;
+  transform: translateX(-105%);
+  transition: transform .25s ease, visibility 0s .25s;
+  box-shadow: 0 0 30px rgba(0, 0, 0, .18);
+}
+.cart-drawer.open { visibility: visible; transform: translateX(0); transition: transform .25s ease; }
+.cart-drawer .cart-head { padding: 14px 16px; border-bottom: 1px solid #eee; }
+.cart-drawer .cart-head h2 { margin: 0; font-size: 18px; }
+.cart-close { border: 0; background: none; color: #555; font-size: 19px; line-height: 1; padding: 4px; cursor: pointer; }
+.cart-scroll { flex: 1; overflow-y: auto; padding: 0 16px; }
+.cart-foot { padding: 10px 16px 16px; border-top: 1px solid #eee; }
+.shop .container { padding-bottom: 95px; }
+
 footer { text-align: center; color: #aaa; padding: 20px; font-size: 12px; }
 .empty { background: #fff; padding: 20px; border-radius: 8px; color: #888; }
 
@@ -197,7 +251,6 @@ footer { text-align: center; color: #aaa; padding: 20px; font-size: 12px; }
   .game-info h3 { font-size: 14px; }
   .search-row select { max-width: 125px; }
   .admin-form { grid-template-columns: 1fr; }
-  .cart-item { flex-wrap: wrap; }
-  .cart-item > span { flex: 1 1 100%; }
   .topbar { padding: 0 13px; }
+  .cart-fab { bottom: 14px; left: 14px; padding: 10px 15px; }
 }

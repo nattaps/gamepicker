@@ -1,121 +1,161 @@
-مكتبة ألعاب PS4 — دليل التشغيل
+PS4 Game Library - Setup Guide
 ==============================
 
-شنو هذا الموقع؟
----------------
-صفحتين:
-1) صفحة الزبون (index.html): يشوف الألعاب والأسعار، يبحث، يضيف للسلة، ويرسل الطلب عبر واتساب أو تيليجرام.
-2) صفحة الإدارة (admin.html): أنت تضيف وتعدل الألعاب، تحدد السعر ومكان الهارد، وتضبط اسم المحل ورقم الواتساب والعملة.
+What this site does
+-------------------
+It has two pages:
 
-مكان الهارد يظهر لك فقط في صفحة الإدارة، وما يظهر للزبون أبداً.
+1) Customer page (index.html)
+   Customers see your games and prices, search, add games to a cart, and send
+   you the order. The page is in Arabic.
 
-الملفات
--------
-index.html              صفحة الزبون
-admin.html              صفحة الإدارة
-style.css               التصميم
-lib.js                  حسابات السلة ورسائل الطلب
-app.js                  كود صفحة الزبون
-admin.js                كود صفحة الإدارة
-functions/api/games.js  خادم الألعاب (Cloudflare)
-functions/api/order.js  خادم إرسال طلبات تيليجرام
-schema.sql              إنشاء قاعدة البيانات
-tests/check.js          فحص اختياري لحسابات السلة (يحتاج Node)
+2) Owner page (admin.html)
+   You add and edit games, set prices, and write which hard drive each game is
+   on. You also set the shop name and currency.
 
-كل شي مجاني على خطة Cloudflare المجانية. ما تحتاج تنصّب أي برنامج على كمبيوترك.
+The hard-drive info is only on the owner page. Customers never see it.
+
+Orders are sent with one button using a small Telegram bot: it delivers the
+order straight to your Telegram. The customer does not need a Telegram
+account.
+
+The site is free on Cloudflare's free plan. You do not need to install
+anything on your computer.
 
 
-التجهيز — مرة واحدة، حوالي 15 دقيقة
------------------------------------
+Files
+-----
+index.html               Customer page
+admin.html               Owner page
+style.css                Look and layout
+lib.js                   Cart math and image helper
+app.js                   Customer page code
+admin.js                 Owner page code
+functions/api/games.js   Game list server (Cloudflare)
+functions/api/order.js   Telegram order sender (Cloudflare)
+schema.sql               Creates the database table
+tests/check.js           Optional cart math test (needs Node)
 
-الخطوة 1: GitHub
-- افتح github.com واعمل حساب (أو استخدم حسابك).
-- اضغط + ثم New repository.
-- الاسم: gamepicker — اختر Private (أو Public، الاثنين ينفعون) — ثم Create.
-- في صفحة الريبو اضغط "uploading an existing file".
-- اسحب كل ملفات هذا المجلد إلى الصفحة، وتأكد أن مجلد functions دخل معه (functions/api/games.js).
-- اضغط Commit changes.
 
-الخطوة 2: Cloudflare
-- افتح dash.cloudflare.com واعمل حساب مجاني.
-- من القائمة اختار Workers & Pages ثم Create ثم Pages ثم Connect to Git.
-- اربط حساب GitHub واختار ريبو gamepicker ثم Begin setup.
+Setup - once, about 15 minutes
+------------------------------
+
+Step 1: Put the files on GitHub
+- Go to github.com and make a free account (or sign in).
+- Click + then New repository.
+- Name it gamepicker. Choose Private (or Public, both work). Click Create.
+- On the repo page, click "uploading an existing file".
+- Drag all the files from this folder into the page. Make sure the functions
+  folder goes too: functions/api/games.js and functions/api/order.js.
+- Click Commit changes.
+
+Step 2: Create the Cloudflare site
+- Go to dash.cloudflare.com and make a free account.
+- Open Workers & Pages.
+- Click Create application.
+- Do NOT choose Workers, "Upload assets", or a Worker Git import. Those
+  create a Worker, and a Worker with only static files cannot use a database.
+- At the bottom of the page, look for the link "Get started" or "Continue to
+  Pages" under Cloudflare Pages. Click it.
+- Choose "Import an existing Git repository".
+- Connect your GitHub account, choose the gamepicker repo, click Begin setup.
 - Project name: gamepicker
 - Framework preset: None
-- Build command: اتركه فارغ
+- Build command: leave it empty
 - Build output directory: /
-- اضغط Save and Deploy.
-- راح يعطيك رابط مثل: https://gamepicker.pages.dev
+- Click Save and Deploy.
+- You will get a link like: https://gamepicker.pages.dev
 
-الخطوة 3: قاعدة البيانات D1
-- من القائمة اختار Workers & Pages ثم D1 SQL Database ثم Create database.
-- الاسم: gamepicker ثم Create.
-- افتح القاعدة ثم تبويب Console.
-- افتح ملف schema.sql، انسخ كل محتواه، الصقه في الـ Console، واضغط Execute.
+If you see this error:
+"Bindings cannot be added to a Worker that only has static assets."
+then you created a Worker, not a Pages project. Delete that Worker and repeat
+this step, making sure you click "Continue to Pages".
 
-الخطوة 4: ربط قاعدة البيانات بالمشروع
-- Workers & Pages ثم مشروع gamepicker (Pages) ثم Settings ثم Functions.
-- تحت D1 database bindings اضغط Add binding.
+Step 3: Create the database
+- In Cloudflare, open Workers & Pages, then D1 SQL Database, then Create
+  database.
+- Name it gamepicker, click Create.
+- Open the database, then the Console tab.
+- Open schema.sql, copy everything, paste it in the Console, click Execute.
+
+Step 4: Connect the database to the site
+- Open Workers & Pages, then your gamepicker project, then Settings, then
+  Functions.
+- Under D1 database bindings, click Add binding.
 - Variable name: DB
 - D1 database: gamepicker
-- Save.
+- Click Save.
 
-الخطوة 5: رمز الإدارة
-- نفس صفحة Settings ثم Variables and Secrets (أو Environment variables).
-- Add:
+Step 5: Set the admin PIN
+- On the same Settings page, open Variables and Secrets (or Environment
+  variables).
+- Click Add:
   Name: ADMIN_PIN
-  Value: رمز سري من 6 أرقام أو أكثر
+  Value: a secret code, 6 digits or more
   Type: Secret
-- Save.
-- مهم: بعد إضافة الـ binding والسر لازم تنشر من جديد. روح Deployments، افتح آخر نشر، واضغط Retry deployment.
+- Click Save.
+- Important: after adding the binding and secret, you must publish again.
+  Open Deployments, open the latest one, and click Retry deployment.
 
-الخطوة 6 (اختياري): تفعيل تيليجرام
-- بوت تيليجرام يرسل الطلبات مباشرة لك، والزبون ما يحتاج حساب تيليجرام.
-- افتح تيليجرام وابحث عن @BotFather ثم اضغط Start.
-- أرسل /newbot، اختار اسم للبوت، وبعدها اسم مستخدم ينتهي بـ bot (مثال: myshop_bot).
-- راح يعطيك توكن طويل (فيه حروف وأرقام ونقطتين). انسخه.
-- ابحث عن @userinfobot واضغط Start، راح يعطيك رقمك (ID) — انسخه.
-- في Cloudflare: Settings ثم Variables and Secrets، أضف:
-  Name: TELEGRAM_BOT_TOKEN   Value: التوكن   Type: Secret
-  Name: TELEGRAM_CHAT_ID     Value: رقمك     Type: Secret
-- أعد النشر: Deployments ثم آخر نشر ثم Retry deployment.
-- مهم: افتح محادثة البوت الجديد واضغط Start وأرسل له أي رسالة، وإلا البوت ما يقدر يرسل لك.
-- افتح صفحة الإدارة: إذا مكتوب "تيليجرام مضبوط" يعني تمام. إذا لا، زر تيليجرام ما يظهر للزبون.
+Step 6: Turn on Telegram orders (required)
+- A Telegram bot sends orders straight to you. Customers do not need Telegram.
+- In Telegram, search for @BotFather and press Start.
+- Send /newbot. Pick a name for the bot. Then pick a username that ends with
+  "bot" (for example: myshop_bot).
+- BotFather gives you a long token (letters, numbers, and a colon). Copy it.
+- Search for @userinfobot and press Start. It shows your number (ID). Copy it.
+- In Cloudflare, open Settings, then Variables and Secrets. Add:
+  Name: TELEGRAM_BOT_TOKEN   Value: the token   Type: Secret
+  Name: TELEGRAM_CHAT_ID     Value: your ID     Type: Secret
+- Publish again: Deployments, latest deploy, Retry deployment.
+- Important: open a chat with your new bot, press Start, and send it any
+  message. Without this, the bot cannot send you orders.
+- Open the owner page. If it says "Telegram is set up", you are done. If not,
+  customers cannot send orders until you finish this step.
 
-الخطوة 7: أدخل بياناتك
-- افتح: https://اسم-مشروعك.pages.dev/admin.html
-- أدخل الرمز.
-- من "بيانات المحل" اكتب اسم المحل، رقم الواتساب بالصيغة الدولية بلا + (مثال: 9647701234567)، والعملة.
-- أضف ألعابك: اسم اللعبة، السعر، التصنيف (اختياري)، مكان الهارد (لك فقط)، ورابط صورة (اختياري).
-- اضغط "حفظ التغييرات".
+Step 7: Enter your shop details and games
+- Open: https://your-project-name.pages.dev/admin.html
+- Enter the admin PIN.
+- Under "Shop details", enter the shop name and the currency.
+- Add your games: name, price, category (optional), hard-drive location (for
+  you only), and an image link (optional).
+- Click "Save changes".
 
-الخطوة 8: رابط الزبائن
-- https://اسم-مشروعك.pages.dev
-- هذا الرابط تعطيه للزبائن، أو تسوي منه QR وتعلقه بالمحل.
-
-
-كيف يشتغل الطلب؟
------------------
-1) الزبون يفتح الموقع ويضيف الألعاب للسلة.
-2) يكتب اسمه ورقمه (اختياري) ويختار طريقة الإرسال:
-   - واتساب: تفتح رسالة جاهزة من جواله، يرسلها لك، وأنت تشوف رقمه.
-   - تيليجرام: البوت يرسل الطلب مباشرة لك، بدون ما يحتاج الزبون تيليجرام.
-3) تتفقون، والزبون يجيب PS4 للمحل.
-4) الدفع عند الاستلام أو التحويل — الموقع ما يستلم فلوس.
+Step 8: Give customers the link
+- https://your-project-name.pages.dev
+- Share this link or make a QR code from it and put it in the shop.
 
 
-ملاحظات مهمة
+How orders work
+---------------
+1) The customer opens the site and adds games to the cart.
+2) The cart button at the bottom left opens the order panel. They can enter
+   their name and phone number. Both are optional.
+3) They press "Send order". The bot sends it to you directly.
+4) You contact them and agree on the details. They bring the PS4 to the shop.
+5) Payment is on pickup or by transfer. The site does not take money.
+
+
+Good to know
 ------------
-- الرمز ضعيف بطبيعته (حسب طلبك). استخدم 6 أرقام أو أكثر ولا تشاركه. أي واحد يعرف الرمز يقدر يعدل الأسعار.
-- إذا نسيت الرمز: غيّره من Settings ثم Secret وأعد النشر.
-- رقم الواتساب لازم يكون بالصيغة الدولية، وإلا ما تفتح الرسالة.
-- طلبات تيليجرام تجي من البوت، فخلي الزبون يكتب رقمه حتى تكدر ترد عليه.
-- التوكن ورقم تيليجرام تبقى أسرار في Cloudflare، لا تحطها في GitHub ولا تشاركها.
-- إذا حذفت مفاتيح تيليجرام أو نسيتها، زر تيليجرام يختفي من صفحة الزبون تلقائياً.
-- السلة تنحفظ في متصفح الزبون فقط، ما تنحفظ في السيرفر. إذا مسح المتصفح تروح السلة.
-- تعديل الموقع: عدل الملفات في GitHub وراح ينشر Cloudflare التحديث تلقائياً بعد دقيقة تقريباً.
-- لا تحذف الصف id=1 من قاعدة البيانات، لأن كل الألعاب والإعدادات محفوظة فيه.
-- نسخة احتياطية: من D1 ثم Console نفّذ:
+- The PIN is weak by design, as you asked. Use 6 digits or more and keep it
+  private. Anyone who knows it can change your prices.
+- Forgot the PIN? Change it in Settings, then Secret, then publish again.
+- Telegram orders come from the bot, so ask the customer to type a phone
+  number so you can reply.
+- Keep the bot token and Telegram ID in Cloudflare secrets. Do not put them on
+  GitHub and do not share them.
+- If the Telegram secrets are missing, the send button is disabled and the
+  customer sees a message that orders are off. Finish Step 6 to fix it.
+- The cart is saved only in the customer's browser. If they clear the browser,
+  the cart is gone.
+- To update the site: edit the files on GitHub. Cloudflare publishes the
+  changes automatically after about a minute.
+- Do not delete the row with id=1 in the database. All games and settings are
+  stored in that row.
+- Backup: in D1, open the Console and run:
     SELECT data FROM store;
-  وانسخ الناتج واحفظه. للاسترجاع استخدم UPDATE store SET data='...' WHERE id=1;
-- بيع نسخ ألعاب PS4 قد يخالف شروط سوني وقوانين حقوق النشر، ومزودي الدفع قد يرفضون خدمتك. المسؤولية عليك.
+  Copy the result and save it. To restore it, use:
+    UPDATE store SET data='...' WHERE id=1;
+- Selling copies of PS4 games may break Sony's terms and copyright law, and
+  payment providers may refuse to serve you. That risk is yours.

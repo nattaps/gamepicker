@@ -6,7 +6,7 @@
   <title>مكتبة ألعاب PS4</title>
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="shop">
 <header class="topbar">
   <a class="brand" href="/">🎮 <span id="shop-name">مكتبة ألعاب PS4</span></a>
   <a class="admin-link" href="/admin.html">الإدارة</a>
@@ -25,23 +25,34 @@
   <div class="games-grid" id="games">
     <div class="empty">جارٍ تحميل الألعاب...</div>
   </div>
+</main>
 
-  <section class="cart-box">
-    <div class="cart-head">
-      <h2>سلة الألعاب</h2><span id="cart-count">0 ألعاب</span>
-    </div>
+<button id="cart-fab" class="cart-fab" type="button" aria-controls="cart-drawer" aria-expanded="false">
+  <span class="fab-icon" aria-hidden="true">🛒</span>
+  <span class="fab-text"><b id="fab-count">السلة</b><small id="fab-total"></small></span>
+</button>
+
+<div id="cart-backdrop" class="cart-backdrop hidden"></div>
+<aside id="cart-drawer" class="cart-drawer" aria-label="سلة الألعاب" aria-hidden="true">
+  <div class="cart-head">
+    <h2>سلة الألعاب <span id="cart-count">0 ألعاب</span></h2>
+    <button id="cart-close" class="cart-close" type="button" aria-label="إغلاق السلة">✕</button>
+  </div>
+  <div class="cart-scroll">
+    <div id="cart-items" class="cart-items"><p class="muted">ما اخترت أي لعبة بعد.</p></div>
+  </div>
+  <div class="cart-foot">
     <label class="field-label" for="customer">اسم الزبون (اختياري)</label>
     <input id="customer" placeholder="اكتب اسمك">
     <label class="field-label" for="phone">رقم هاتفك (اختياري)</label>
     <input id="phone" type="tel" dir="ltr" inputmode="tel" placeholder="07xxxxxxxxx">
-    <div id="cart-items" class="cart-items"><p class="muted">ما اخترت أي لعبة بعد.</p></div>
     <div class="total-row"><span>المجموع</span><strong id="cart-total">0 د.ع</strong></div>
-    <button id="send-order" class="send-btn" type="button" disabled>إرسال عبر واتساب</button>
-    <button id="send-telegram" class="send-btn telegram-btn hidden" type="button" disabled>إرسال عبر تيليجرام</button>
+    <button id="send-order" class="send-btn" type="button" disabled>إرسال الطلب</button>
     <p id="notice" class="notice hidden"></p>
-    <p class="tiny-note">واتساب يفتح رسالة جاهزة من جوالك، وتيليجرام يرسل الطلب مباشرة للمحل. الدفع عند الاستلام.</p>
-  </section>
-</main>
+    <p id="order-hint" class="tiny-note">الطلب يوصل للمحل مباشرة. الدفع عند الاستلام.</p>
+  </div>
+</aside>
+
 <footer>مكتبة ألعاب المحل</footer>
 <script src="/lib.js" defer></script>
 <script src="/app.js" defer></script>
