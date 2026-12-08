@@ -51,7 +51,17 @@ function gameRow(game, open = false, isNew = false) {
         <label>السعر<input data-f="price" type="number" min="0" step="any" inputmode="decimal" value="${esc(game.price)}" placeholder="0"></label>
         <label>التصنيف<input data-f="category" list="category-options" value="${esc(game.category)}" maxlength="60" placeholder="مثال: أكشن"></label>
         <label>مكان الهارد<input data-f="drive" list="drive-options" value="${esc(game.drive)}" maxlength="60" placeholder="مثال: هارد 1"></label>
-        <label>رابط صورة (اختياري)<input data-f="image" dir="ltr" value="${esc(game.image)}" maxlength="500" placeholder="https://..."></label>
+        <div class="image-field">
+          <span>صورة اللعبة</span>
+          <div class="image-edit">
+            <div class="cover-preview">${game.image ? `<img src="${esc(Lib.thumb(game.image))}" alt="">` : ''}</div>
+            <div class="image-actions">
+              <label class="file-btn">اختيار صورة من الجهاز<input data-f="photo" type="file" accept="image/*" hidden></label>
+              <span class="upload-note">JPG أو PNG — تُصغَّر تلقائياً.</span>
+            </div>
+          </div>
+          <input data-f="image" dir="ltr" value="${esc(game.image)}" maxlength="500" placeholder="أو الصق رابط الصورة">
+        </div>
       </div>
       <button class="delete-btn" type="button" data-del>حذف اللعبة</button>
     </details>`;
@@ -82,6 +92,56 @@ function refreshSummary(row) {
     .filter(Boolean).join(' · ');
   row.querySelector('.game-summary-title').textContent = value('title').trim() || 'لعبة جديدة';
   row.querySelector('.game-summary-meta').textContent = meta;
+}
+
+function updatePreview(row) {
+  const value = row.querySelector('[data-f="image"]').value.trim();
+  row.querySelector('.cover-preview').innerHTML = value ? `<img src="${esc(Lib.thumb(value))}" alt="">` : '';
+}
+
+// Fit any chosen photo into a 480x640 cover and shrink it before upload.
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const canvas = document.createElement('canvas');
+      canvas.width = 480;
+      canvas.height = 640;
+      const ctx = canvas.getContext('2d');
+      const scale = Math.max(480 / img.width, 640 / img.height);
+      const w = img.width * scale;
+      const h = img.height * scale;
+      ctx.drawImage(img, (480 - w) / 2, (640 - h) / 2, w, h);
+      resolve(canvas.toDataURL('image/webp', 0.75));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad-image')); };
+    img.src = url;
+  });
+}
+
+async function uploadPhoto(row, file) {
+  const note = row.querySelector('.upload-note');
+  note.textContent = 'جارٍ تجهيز الصورة...';
+  try {
+    const data = await compressImage(file);
+    if (data.length > 500000) throw new Error('too-big');
+    note.textContent = 'جارٍ رفع الصورة...';
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { 'x-admin-pin': pin, 'content-type': 'application/json' },
+      body: JSON.stringify({ data }),
+    });
+    if (!res.ok) throw new Error('upload-failed');
+    const out = await res.json();
+    row.querySelector('[data-f="image"]').value = out.url;
+    updatePreview(row);
+    note.textContent = 'تم رفع الصورة.';
+    updateDirty();
+  } catch {
+    note.textContent = 'تعذّر رفع الصورة. جرّب صورة JPG أو PNG أصغر.';
+  }
 }
 
 function renderSettings() {
@@ -165,6 +225,17 @@ async function boot() {
     const row = e.target.closest('.edit-game');
     if (row) refreshSummary(row);
     updateDirty();
+  });
+
+  $('#admin-panel').addEventListener('change', (e) => {
+    const row = e.target.closest('.edit-game');
+    if (!row) return;
+    if (e.target.matches('[data-f="photo"]')) {
+      const file = e.target.files && e.target.files[0];
+      if (file) uploadPhoto(row, file);
+      e.target.value = '';
+    }
+    if (e.target.matches('[data-f="image"]')) updatePreview(row);
   });
 
   $('#add-game').addEventListener('click', () => {

@@ -34,9 +34,13 @@ function visibleGames() {
 }
 
 function renderCategoryOptions() {
-  const categories = [...new Set(state.games.map((g) => g.category).filter(Boolean))];
+  const counts = new Map();
+  for (const game of state.games) {
+    if (game.category) counts.set(game.category, (counts.get(game.category) || 0) + 1);
+  }
+  const categories = [...counts.keys()].sort((a, b) => a.localeCompare(b, 'ar'));
   $('#category').innerHTML = ['<option value="">كل التصنيفات</option>']
-    .concat(categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`))
+    .concat(categories.map((c) => `<option value="${esc(c)}">${esc(c)} (${counts.get(c)})</option>`))
     .join('');
 }
 

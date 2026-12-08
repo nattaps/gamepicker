@@ -28,12 +28,15 @@ Files
 index.html               Customer page
 admin.html               Owner page
 style.css                Look and layout
+logo.svg                 Shop logo
 lib.js                   Cart math and image helper
 app.js                   Customer page code
 admin.js                 Owner page code
 functions/api/games.js   Game list server (Cloudflare)
 functions/api/order.js   Telegram order sender (Cloudflare)
-schema.sql               Creates the database table
+functions/api/upload.js  Saves a chosen game photo (Cloudflare)
+functions/api/image.js   Serves saved game photos (Cloudflare)
+schema.sql               Creates the database tables
 tests/check.js           Optional cart math test (needs Node)
 
 
@@ -118,7 +121,8 @@ Step 7: Enter your shop details and games
 - Enter the admin PIN.
 - Under "Shop details", enter the shop name and the currency.
 - Add your games: name, price, category (optional), hard-drive location (for
-  you only), and an image link (optional).
+  you only). For the photo, press "اختيار صورة من الجهاز" and pick a picture
+  from your computer, or paste an image link. Press "Save changes".
 - Click "Save changes".
 
 Step 8: Give customers the link
@@ -147,6 +151,10 @@ Good to know
   GitHub and do not share them.
 - If the Telegram secrets are missing, the send button is disabled and the
   customer sees a message that orders are off. Finish Step 6 to fix it.
+- Chosen photos are shrunk to a 480x640 cover before saving, so they load
+  fast. They live in the database; no extra service or setup is needed.
+- The category you type for a game becomes a filter on the shop page. Games
+  with no category still appear under "All categories".
 - The cart is saved only in the customer's browser. If they clear the browser,
   the cart is gone.
 - To update the site: edit the files on GitHub. Cloudflare publishes the

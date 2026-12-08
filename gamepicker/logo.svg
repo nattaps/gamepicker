@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    
+    <mask id="circuit-cutouts">
+      <rect width="1000" height="1000" fill="white" />
+      <circle cx="585" cy="315" r="24" fill="black" />
+      <circle cx="505" cy="495" r="24" fill="black" />
+      <circle cx="575" cy="685" r="24" fill="black" />
+    </mask>
+  </defs>
+
+  <g fill="#ECA40A" mask="url(#circuit-cutouts)">
+    
+    <path d="M 885 360 
+             C 885 160, 725 35, 515 35 
+             C 245 35, 85 225, 85 500 
+             C 85 775, 245 965, 510 965 
+             C 625 965, 715 925, 765 875 
+             L 780 940 
+             C 783 952, 792 958, 805 958 
+             L 890 958 
+             C 904 958, 912 950, 912 936 
+             L 912 490 
+             C 912 476, 904 468, 890 468 
+             L 680 468 
+             C 666 468, 658 476, 658 490 
+             L 658 585 
+             C 658 599, 666 607, 680 607 
+             L 730 607 
+             L 730 740 
+             C 685 785, 610 815, 515 815 
+             C 340 815, 255 685, 255 500 
+             C 255 315, 340 185, 515 185 
+             C 640 185, 710 250, 725 355 
+             C 728 372, 738 380, 755 380 
+             L 865 380 
+             C 878 380, 885 372, 885 360 Z" />
+
+    
+    <g fill="none" stroke="#ECA40A" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+      
+      <path d="M 235 425 L 305 425 L 405 315 L 545 315" />
+      
+      <path d="M 225 495 L 465 495" />
+      
+      <path d="M 235 565 L 305 565 L 405 685 L 535 685" />
+    </g>
+
+    
+    <circle cx="585" cy="315" r="52" />
+    <circle cx="505" cy="495" r="52" />
+    <circle cx="575" cy="685" r="52" />
+  </g>
+</svg>

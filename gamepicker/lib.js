@@ -4,10 +4,11 @@ const Lib = {
     return `${Number(amount || 0).toLocaleString('en-US')} ${currency || 'د.ع'}`;
   },
 
-  // Cover art is often multi-MB; the proxy sends a small webp instead.
+  // Remote covers are often multi-MB; the proxy sends a small webp instead.
+  // Uploaded covers are already compressed and served from this site.
   thumb(url) {
     if (!url) return '';
-    if (url.includes('wsrv.nl')) return url;
+    if (!/^https?:\/\//i.test(url) || url.includes('wsrv.nl')) return url;
     return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=480&h=640&fit=cover&output=webp&q=72`;
   },
 
