@@ -19,4 +19,11 @@ assert.ok(order.includes('الهاتف: 07701234567'));
 assert.ok(order.includes('GTA × 2 = 6,000 د.ع'));
 assert.ok(order.includes('المجموع: 10,500 د.ع'));
 
+const driveLine = Lib.orderText({ a: 1 }, [{ id: 'a', title: 'GTA', price: 3000, drive: 'A' }], { name: 'المحل' }, '');
+assert.ok(driveLine.includes('GTA × 1 = 3,000 د.ع — A'), 'order shows the hard drive');
+
+assert.equal(Lib.thumb(''), '');
+assert.equal(Lib.thumb('https://wsrv.nl/?url=a'), 'https://wsrv.nl/?url=a', 'already proxied');
+assert.ok(Lib.thumb('https://x/y.png').startsWith('https://wsrv.nl/?url=https%3A%2F%2Fx%2Fy.png&w=480'));
+
 console.log('كل الفحوصات نجحت');

@@ -40,7 +40,7 @@ function renderGames() {
   $('#games').innerHTML = games.length
     ? games.map((game) => `
       <article class="game-card">
-        <div class="cover-wrap">${game.image ? `<img src="${esc(game.image)}" alt="${esc(game.title)}" loading="lazy" onerror="this.remove()">` : ''}</div>
+        <div class="cover-wrap">${game.image ? `<img src="${esc(Lib.thumb(game.image))}" alt="${esc(game.title)}" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</div>
         <div class="game-info">
           <h3>${esc(game.title)}</h3>
           <small>${esc(game.category)}</small>

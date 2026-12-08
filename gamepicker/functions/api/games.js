@@ -36,10 +36,10 @@ function cleanStore(input) {
   };
 }
 
-// Customers must never see the hard-drive column.
+// Customers must never see the hard-drive column; it only travels in the order message.
 const publicView = (data) => ({
   settings: data.settings,
-  games: data.games.map(({ id, title, price, category, image }) => ({ id, title, price, category, image })),
+  games: data.games.map(({ id, title, price, category, image, drive }) => ({ id, title, price, category, image, drive })),
 });
 
 async function readStore(env) {

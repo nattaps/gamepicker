@@ -41,7 +41,7 @@ export async function onRequestPost({ request, env }) {
     .filter((game) => wanted.has(game.id))
     .map((game) => {
       const qty = wanted.get(game.id);
-      return { title: text(game.title, 120), qty, total: Number(game.price) * qty };
+      return { title: text(game.title, 120), qty, total: Number(game.price) * qty, drive: text(game.drive, 60) };
     });
 
   if (!lines.length) return json({ error: 'empty' }, 400);
@@ -53,7 +53,7 @@ export async function onRequestPost({ request, env }) {
     ...(customer ? [`الزبون: ${customer}`] : []),
     ...(phone ? [`الهاتف: ${phone}`] : []),
     '',
-    ...lines.map((line) => `• ${line.title} × ${line.qty} = ${money(line.total, currency)}`),
+    ...lines.map((line) => `• ${line.title} × ${line.qty} = ${money(line.total, currency)}${line.drive ? ` — ${line.drive}` : ''}`),
     '',
     `المجموع: ${money(lines.reduce((sum, line) => sum + line.total, 0), currency)}`,
   ].join('\n').slice(0, 4000);

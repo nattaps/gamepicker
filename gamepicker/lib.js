@@ -4,6 +4,13 @@ const Lib = {
     return `${Number(amount || 0).toLocaleString('en-US')} ${currency || 'د.ع'}`;
   },
 
+  // Cover art is often multi-MB; the proxy sends a small webp instead.
+  thumb(url) {
+    if (!url) return '';
+    if (url.includes('wsrv.nl')) return url;
+    return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=480&h=640&fit=cover&output=webp&q=72`;
+  },
+
   cartLines(cart, games) {
     return games
       .filter((game) => cart[game.id] > 0)
@@ -31,7 +38,7 @@ const Lib = {
     return [
       ...head,
       '',
-      ...lines.map((line) => `• ${line.title} × ${line.qty} = ${this.money(line.lineTotal, settings.currency)}`),
+      ...lines.map((line) => `• ${line.title} × ${line.qty} = ${this.money(line.lineTotal, settings.currency)}${line.drive ? ` — ${line.drive}` : ''}`),
       '',
       `المجموع: ${this.money(this.cartTotal(cart, games), settings.currency)}`,
     ].join('\n');
