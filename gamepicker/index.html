@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مكتبة ألعاب PS4</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">🎮 <span id="shop-name">مكتبة ألعاب PS4</span></a>
+  <a class="admin-link" href="/admin.html">الإدارة</a>
+</header>
+<main class="container">
+  <section class="intro">
+    <h1>اختار ألعابك</h1>
+    <p>ابحث عن اللعبة وأضفها إلى الطلب</p>
+  </section>
+
+  <div class="search-row">
+    <input id="search" type="search" placeholder="ابحث عن لعبة...">
+    <select id="category"><option value="">كل التصنيفات</option></select>
+  </div>
+
+  <div class="games-grid" id="games">
+    <div class="empty">جارٍ تحميل الألعاب...</div>
+  </div>
+
+  <section class="cart-box">
+    <div class="cart-head">
+      <h2>سلة الألعاب</h2><span id="cart-count">0 ألعاب</span>
+    </div>
+    <label class="field-label" for="customer">اسم الزبون (اختياري)</label>
+    <input id="customer" placeholder="اكتب اسمك">
+    <label class="field-label" for="phone">رقم هاتفك (اختياري)</label>
+    <input id="phone" type="tel" dir="ltr" inputmode="tel" placeholder="07xxxxxxxxx">
+    <div id="cart-items" class="cart-items"><p class="muted">ما اخترت أي لعبة بعد.</p></div>
+    <div class="total-row"><span>المجموع</span><strong id="cart-total">0 د.ع</strong></div>
+    <button id="send-order" class="send-btn" type="button" disabled>إرسال عبر واتساب</button>
+    <button id="send-telegram" class="send-btn telegram-btn hidden" type="button" disabled>إرسال عبر تيليجرام</button>
+    <p id="notice" class="notice hidden"></p>
+    <p class="tiny-note">واتساب يفتح رسالة جاهزة من جوالك، وتيليجرام يرسل الطلب مباشرة للمحل. الدفع عند الاستلام.</p>
+  </section>
+</main>
+<footer>مكتبة ألعاب المحل</footer>
+<script src="/lib.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>

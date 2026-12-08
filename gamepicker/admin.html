@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إدارة المكتبة</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">🎮 <span id="shop-name">مكتبة ألعاب PS4</span></a>
+  <a class="admin-link" href="/">المتجر</a>
+</header>
+<main class="container">
+  <section id="login-card" class="form-card narrow">
+    <h1>دخول لوحة الإدارة</h1>
+    <p class="muted">أدخل رمز الإدارة.</p>
+    <form id="login-form">
+      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="رمز الإدارة" required autofocus>
+      <button class="primary-btn" type="submit">دخول</button>
+    </form>
+    <p id="login-error" class="error-text hidden"></p>
+  </section>
+
+  <div id="admin-panel" class="hidden">
+    <div class="admin-title">
+      <div>
+        <h1>إدارة المكتبة</h1>
+        <p>عدّل الألعاب والأسعار ومكان الهارد.</p>
+      </div>
+      <button id="logout" class="logout" type="button">خروج</button>
+    </div>
+
+    <section class="form-card">
+      <h2>بيانات المحل</h2>
+      <div class="admin-form">
+        <label>اسم المحل<input id="s-name" maxlength="120"></label>
+        <label>رقم واتساب (مثال 9647701234567)<input id="s-whatsapp" dir="ltr" inputmode="tel" maxlength="30"></label>
+        <label>العملة<input id="s-currency" maxlength="10"></label>
+      </div>
+      <p id="telegram-status" class="tiny-note"></p>
+    </section>
+
+    <section class="form-card">
+      <div class="cart-head">
+        <h2>الألعاب</h2><span id="games-count" class="muted"></span>
+      </div>
+      <div id="games-list"></div>
+      <div class="admin-actions">
+        <button id="add-game" class="primary-btn" type="button">+ إضافة لعبة جديدة</button>
+        <button id="save" class="send-btn save-btn" type="button">حفظ التغييرات</button>
+        <span id="dirty" class="dirty-note hidden">تغييرات غير محفوظة</span>
+      </div>
+      <p id="notice" class="notice hidden"></p>
+      <datalist id="category-options"></datalist>
+      <datalist id="drive-options"></datalist>
+      <div id="games-list"></div>
+      <p class="tiny-note">اضغط على أي لعبة لتعديلها. مكان الهارد يظهر لك فقط، ولا يظهر للزبون.</p>
+    </section>
+  </div>
+</main>
+<footer>مكتبة ألعاب المحل</footer>
+<script src="/lib.js" defer></script>
+<script src="/admin.js" defer></script>
+</body>
+</html>
