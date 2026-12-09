@@ -266,7 +266,7 @@ async function boot() {
     const out = $('#tg-test-result');
     const button = $('#tg-test');
     button.disabled = true;
-    out.textContent = 'جارٍ الإرسال...';
+    out.textContent = 'جارٍ الإرسال... قد يأخذ حتى ٢٠ ثانية.';
     try {
       const res = await fetch('/api/test-telegram', {
         method: 'POST',
@@ -277,7 +277,7 @@ async function boot() {
       if (!res.ok) throw new Error(data.error || String(res.status));
       const bad = data.results.filter((r) => !r.ok);
       out.textContent = data.results.map((r) => (r.ok ? `✅ ${r.id}` : `❌ ${r.id} — ${r.error}`)).join('  ·  ')
-        + (bad.length ? '  —  الرقم الأحمر ما يستلم. تأكد أنه فتح البوت وضغط Start.' : '  —  الكل يستلم الطلبات.');
+        + (bad.length ? '  —  ❌ يعني ما وصلت. إذا كان الخطأ Timeout جرّب مرة أخرى.' : '  —  الكل يستلم الطلبات.');
     } catch (err) {
       out.textContent = err.message === 'telegram-not-configured'
         ? 'تيليجرام غير مضبوط في Cloudflare (شوف README).'

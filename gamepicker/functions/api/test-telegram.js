@@ -38,7 +38,7 @@ export async function onRequestPost({ request, env }) {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ chat_id: chatId, text: 'اختبار من الموقع: إذا وصلت هذه الرسالة فأنت تستلم الطلبات ✅' }),
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(20000),
       });
       const data = await res.json().catch(() => ({}));
       return { id: text(chatId, 40), ok: res.ok, error: res.ok ? '' : text(data?.description || res.status, 120) };
