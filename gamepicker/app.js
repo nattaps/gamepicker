@@ -131,21 +131,30 @@ async function sendOrder() {
   const items = Lib.cartLines(state.cart, state.games).map((line) => ({ id: line.id, qty: line.qty }));
   if (!items.length) return;
 
+  const customer = $('#customer').value.trim();
+  if (!customer) {
+    setNotice('اكتب اسمك أولاً حتى نعرف صاحب الطلب.', 'error');
+    $('#customer').focus();
+    return;
+  }
+
   const button = $('#send-order');
   button.disabled = true;
   button.textContent = 'جارٍ الإرسال...';
+  setNotice('', 'hidden');
 
   try {
     const res = await fetch('/api/order', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ customer: $('#customer').value, phone: $('#phone').value, items }),
+      body: JSON.stringify({ customer, phone: $('#phone').value, note: $('#note').value, items }),
     });
     if (!res.ok) throw new Error(String(res.status));
 
     state.cart = {};
     writeCart();
     renderCart();
+    $('#note').value = '';
     setNotice('وصل طلبك إلى المحل. راح يتواصلون وياك قريباً.', 'success');
   } catch {
     setNotice('تعذّر الإرسال. تحقق من اتصالك وحاول مرة أخرى.', 'error');
@@ -200,6 +209,9 @@ function bindEvents() {
   } catch {}
   name.addEventListener('input', () => saveLocal(NAME_KEY, name.value));
   phone.addEventListener('input', () => saveLocal(PHONE_KEY, phone.value));
+  name.addEventListener('input', () => {
+    if (name.value.trim()) setNotice('', 'hidden');
+  });
 }
 
 async function boot() {

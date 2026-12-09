@@ -49,14 +49,16 @@
     <div id="cart-items" class="cart-items"><p class="muted">ما اخترت أي لعبة بعد.</p></div>
   </div>
   <div class="cart-foot">
-    <label class="field-label" for="customer">اسم الزبون (اختياري)</label>
-    <input id="customer" placeholder="اكتب اسمك">
+    <label class="field-label" for="customer">اسم الزبون</label>
+    <input id="customer" placeholder="اكتب اسمك" autocomplete="name" required>
     <label class="field-label" for="phone">رقم هاتفك (اختياري)</label>
     <input id="phone" type="tel" dir="ltr" inputmode="tel" placeholder="07xxxxxxxxx">
+    <label class="field-label" for="note">ملاحظة (اختياري)</label>
+    <textarea id="note" maxlength="300" placeholder="أي شيء تريد إخبارنا به"></textarea>
     <div class="total-row"><span>المجموع</span><strong id="cart-total">0 د.ع</strong></div>
     <button id="send-order" class="send-btn" type="button" disabled>إرسال الطلب</button>
     <p id="notice" class="notice hidden"></p>
-    <p id="order-hint" class="tiny-note">الطلب يوصل للمحل مباشرة. الدفع عند الاستلام.</p>
+    <p id="order-hint" class="tiny-note">الاسم مطلوب. الطلب يوصل للمحل مباشرة. الدفع عند الاستلام.</p>
   </div>
 </aside>
 

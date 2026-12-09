@@ -150,9 +150,11 @@ Step 8: Give customers the link
 How orders work
 ---------------
 1) The customer opens the site and adds games to the cart.
-2) The cart button at the bottom left opens the order panel. They can enter
-   their name and phone number. Both are optional.
-3) They press "Send order". The bot sends it to you directly.
+2) The cart button at the bottom left opens the order panel. The customer must
+   type a name. Phone number and a note are optional.
+3) They press "Send order". The bot sends it to you directly. The customer sees
+   "sent" within about a second; a slow Telegram call finishes in the
+   background.
 4) You contact them and agree on the details. They bring the PS4 to the shop.
 5) Payment is on pickup or by transfer. The site does not take money.
 

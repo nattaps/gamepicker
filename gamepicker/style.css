@@ -98,7 +98,7 @@ body {
 .search-row input { flex: 1; }
 .search-row select { max-width: 185px; }
 
-input, select {
+input, select, textarea {
   font: inherit;
   color: var(--ink);
   border: 1px solid #e8d8ab;
@@ -109,7 +109,8 @@ input, select {
   width: 100%;
   outline: none;
 }
-input:focus, select:focus { border-color: var(--amber-deep); box-shadow: 0 0 0 3px rgba(236, 164, 10, .18); }
+textarea { resize: vertical; min-height: 66px; }
+input:focus, select:focus, textarea:focus { border-color: var(--amber-deep); box-shadow: 0 0 0 3px rgba(236, 164, 10, .18); }
 
 .games-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 
