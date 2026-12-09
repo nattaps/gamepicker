@@ -262,8 +262,32 @@ async function boot() {
     updateDirty();
   });
 
-  $('#save').addEventListener('click', async () => {
-    const nextGames = collectGames();
+  $('#tg-test').addEventListener('click', async () => {
+    const out = $('#tg-test-result');
+    const button = $('#tg-test');
+    button.disabled = true;
+    out.textContent = 'جارٍ الإرسال...';
+    try {
+      const res = await fetch('/api/test-telegram', {
+        method: 'POST',
+        headers: { 'x-admin-pin': pin, 'content-type': 'application/json' },
+        body: JSON.stringify({ ids: $('#s-telegram-ids').value }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || String(res.status));
+      const bad = data.results.filter((r) => !r.ok);
+      out.textContent = data.results.map((r) => (r.ok ? `✅ ${r.id}` : `❌ ${r.id} — ${r.error}`)).join('  ·  ')
+        + (bad.length ? '  —  الرقم الأحمر ما يستلم. تأكد أنه فتح البوت وضغط Start.' : '  —  الكل يستلم الطلبات.');
+    } catch (err) {
+      out.textContent = err.message === 'telegram-not-configured'
+        ? 'تيليجرام غير مضبوط في Cloudflare (شوف README).'
+        : 'تعذّر الاختبار. تحقق من الاتصال وحاول مرة أخرى.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $('#save').addEventListener('click', async () => {    const nextGames = collectGames();
     const blank = [...document.querySelectorAll('.edit-game')]
       .find((row) => !row.querySelector('[data-f="title"]').value.trim());
     if (blank) {

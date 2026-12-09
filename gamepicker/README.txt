@@ -126,10 +126,14 @@ Step 6: Turn on Telegram orders (required)
   customers cannot send orders until you finish this step.
 
 To send orders to a second person too:
-- Ask them to open @userinfobot in Telegram, press Start, and send you the
-  number it shows (their ID).
+- Ask them to open the bot in Telegram (the same bot that sends orders) and press
+  "Start". Without that the bot cannot message them at all.
+- Ask them to open @userinfobot, press Start, and send you the number it shows
+  (their ID).
 - Open the owner page, put that number in "معرّفات تيليجرام إضافية", and press
-  "حفظ التغييرات". Every new order now goes to you and to them.
+  "اختبار إرسال تيليجرام". You will see ✅ next to every ID that works and ❌
+  with Telegram's reason for the ones that do not.
+- Then press "حفظ التغييرات". Every new order goes to you and to them.
 - For a group, add the bot to the group, send any message in the group, then
   put the group ID (it starts with a minus sign) in the same field.
 
