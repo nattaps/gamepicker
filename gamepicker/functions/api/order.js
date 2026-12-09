@@ -39,7 +39,7 @@ export async function onRequestPost({ request, env }) {
   const chatIds = [...new Set([
     ...String(env.TELEGRAM_CHAT_ID || '').split(/[\s,]+/),
     ...String(store.settings?.telegramIds || '').split(/[\s,]+/),
-  ].map((id) => id.trim()).filter((id) => /^-?\d+$/.test(id)))];
+  ].map((id) => id.trim()).filter(Boolean))];
   if (!chatIds.length) return json({ error: 'telegram-not-configured' }, 503);
 
   const lines = (Array.isArray(store.games) ? store.games : [])
