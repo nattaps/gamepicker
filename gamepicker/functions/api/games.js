@@ -26,7 +26,6 @@ function cleanStore(input) {
         category: text(game?.category, 60),
         drive: text(game?.drive, 60),
         image: text(game?.image, 500),
-        download: Boolean(game?.download),
       };
     }).filter((game) => game.title),
     settings: {
@@ -40,7 +39,7 @@ function cleanStore(input) {
 // The hard drive and extra Telegram IDs stay server-side.
 const publicView = (data) => ({
   settings: { name: data.settings.name, currency: data.settings.currency },
-  games: data.games.map(({ id, title, price, category, image, download }) => ({ id, title, price, category, image, download })),
+  games: data.games.map(({ id, title, price, category, image }) => ({ id, title, price, category, image })),
 });
 
 async function readStore(env) {

@@ -62,7 +62,6 @@ function gameRow(game, open = false, isNew = false) {
           </div>
           <input data-f="image" dir="ltr" value="${esc(game.image)}" maxlength="500" placeholder="أو الصق رابط الصورة">
         </div>
-        <label class="check-label download-field"><input data-f="download" type="checkbox"${game.download ? ' checked' : ''}> متاحة للتحميل (تظهر في صفحة التحميل)</label>
       </div>
       <button class="delete-btn" type="button" data-del>حذف اللعبة</button>
     </details>`;
@@ -162,7 +161,6 @@ function collectGames() {
       category: value('category').trim(),
       drive: value('drive').trim(),
       image: value('image').trim(),
-      download: row.querySelector('[data-f="download"]').checked,
     };
   });
 }

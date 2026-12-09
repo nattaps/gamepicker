@@ -10,13 +10,13 @@ It has three pages:
    you the order. The page is in Arabic.
 
 2) Downloads page (downloads.html)
-   A view-only list of the games you mark as available for download. There is
-   no cart and no ordering there.
+   The same full game list, made for posting online. It has no cart and no
+   ordering, so customers only browse. Share this link on Facebook, WhatsApp,
+   or anywhere else.
 
 3) Owner page (admin.html)
    You add and edit games, set prices, and write which hard drive each game is
-   on. You also set the shop name and currency, and choose which games appear
-   on the downloads page.
+   on. You also set the shop name and currency.
 
 The hard-drive info is only on the owner page. Customers never see it.
 
@@ -139,8 +139,7 @@ Step 7: Enter your shop details and games
 - Under "Shop details", enter the shop name and the currency.
 - Add your games: name, price, category (optional), hard-drive location (for
   you only). For the photo, press "اختيار صورة من الجهاز" and pick a picture
-  from your computer, or paste an image link. Tick "متاحة للتحميل" if the game
-  should also appear on the downloads page. Press "Save changes".
+  from your computer, or paste an image link. Press "Save changes".
 - Click "Save changes".
 
 Step 8: Give customers the link
@@ -173,8 +172,7 @@ Good to know
   fast. They live in the database; no extra service or setup is needed.
 - The category you type for a game becomes a filter on the shop page and the
   downloads page. Games with no category still appear under "All categories".
-- The downloads page lists only games with "متاحة للتحميل" ticked. It never
-  shows a cart or an order button.
+- The downloads page shows every game, just without a cart or an order button.
 - The cart is saved only in the customer's browser. If they clear the browser,
   the cart is gone.
 - To update the site: edit the files on GitHub. Cloudflare publishes the

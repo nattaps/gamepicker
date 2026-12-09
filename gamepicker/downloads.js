@@ -34,10 +34,9 @@ function renderGames() {
           <h3>${esc(game.title)}</h3>
           <small>${esc(game.category)}</small>
           <strong>${Lib.money(game.price, state.settings.currency)}</strong>
-          <span class="download-badge">متاحة للتحميل</span>
         </div>
       </article>`).join('')
-    : '<div class="empty">ما موجود ألعاب تحميل مطابقة.</div>';
+    : '<div class="empty">ما موجود ألعاب مطابقة.</div>';
 }
 
 async function boot() {
@@ -54,7 +53,7 @@ async function boot() {
     const res = await fetch('/api/games');
     if (!res.ok) throw new Error('http');
     const data = await res.json();
-    state.games = (Array.isArray(data.games) ? data.games : []).filter((game) => game.download);
+    state.games = Array.isArray(data.games) ? data.games : [];
     state.settings = data.settings || {};
   } catch {
     $('#games').innerHTML = '<div class="empty">تعذّر تحميل الألعاب. تحقق من الاتصال وحدّث الصفحة.</div>';
