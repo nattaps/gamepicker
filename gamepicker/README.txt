@@ -3,21 +3,27 @@ PS4 Game Library - Setup Guide
 
 What this site does
 -------------------
-It has two pages:
+It has three pages:
 
 1) Customer page (index.html)
    Customers see your games and prices, search, add games to a cart, and send
    you the order. The page is in Arabic.
 
-2) Owner page (admin.html)
+2) Downloads page (downloads.html)
+   A view-only list of the games you mark as available for download. There is
+   no cart and no ordering there.
+
+3) Owner page (admin.html)
    You add and edit games, set prices, and write which hard drive each game is
-   on. You also set the shop name and currency.
+   on. You also set the shop name and currency, and choose which games appear
+   on the downloads page.
 
 The hard-drive info is only on the owner page. Customers never see it.
 
 Orders are sent with one button using a small Telegram bot: it delivers the
 order straight to your Telegram. The customer does not need a Telegram
-account.
+account. You can add a second person by putting their Telegram ID on the owner
+page.
 
 The site is free on Cloudflare's free plan. You do not need to install
 anything on your computer.
@@ -26,11 +32,14 @@ anything on your computer.
 Files
 -----
 index.html               Customer page
+downloads.html           View-only download list
 admin.html               Owner page
 style.css                Look and layout
-logo.svg                 Shop logo
+logo.svg                 Shop logo (yellow)
+logo-white.svg           Shop logo (white, used on the yellow header)
 lib.js                   Cart math and image helper
 app.js                   Customer page code
+downloads.js             Downloads page code
 admin.js                 Owner page code
 functions/api/games.js   Game list server (Cloudflare)
 functions/api/order.js   Telegram order sender (Cloudflare)
@@ -116,13 +125,22 @@ Step 6: Turn on Telegram orders (required)
 - Open the owner page. If it says "Telegram is set up", you are done. If not,
   customers cannot send orders until you finish this step.
 
+To send orders to a second person too:
+- Ask them to open @userinfobot in Telegram, press Start, and send you the
+  number it shows (their ID).
+- Open the owner page, put that number in "معرّفات تيليجرام إضافية", and press
+  "حفظ التغييرات". Every new order now goes to you and to them.
+- For a group, add the bot to the group, send any message in the group, then
+  put the group ID (it starts with a minus sign) in the same field.
+
 Step 7: Enter your shop details and games
 - Open: https://your-project-name.pages.dev/admin.html
 - Enter the admin PIN.
 - Under "Shop details", enter the shop name and the currency.
 - Add your games: name, price, category (optional), hard-drive location (for
   you only). For the photo, press "اختيار صورة من الجهاز" and pick a picture
-  from your computer, or paste an image link. Press "Save changes".
+  from your computer, or paste an image link. Tick "متاحة للتحميل" if the game
+  should also appear on the downloads page. Press "Save changes".
 - Click "Save changes".
 
 Step 8: Give customers the link
@@ -153,8 +171,10 @@ Good to know
   customer sees a message that orders are off. Finish Step 6 to fix it.
 - Chosen photos are shrunk to a 480x640 cover before saving, so they load
   fast. They live in the database; no extra service or setup is needed.
-- The category you type for a game becomes a filter on the shop page. Games
-  with no category still appear under "All categories".
+- The category you type for a game becomes a filter on the shop page and the
+  downloads page. Games with no category still appear under "All categories".
+- The downloads page lists only games with "متاحة للتحميل" ticked. It never
+  shows a cart or an order button.
 - The cart is saved only in the customer's browser. If they clear the browser,
   the cart is gone.
 - To update the site: edit the files on GitHub. Cloudflare publishes the

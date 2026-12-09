@@ -26,19 +26,21 @@ function cleanStore(input) {
         category: text(game?.category, 60),
         drive: text(game?.drive, 60),
         image: text(game?.image, 500),
+        download: Boolean(game?.download),
       };
     }).filter((game) => game.title),
     settings: {
       name: text(settings.name, 120) || DEFAULT_STORE.settings.name,
       currency: text(settings.currency, 10) || DEFAULT_STORE.settings.currency,
+      telegramIds: text(settings.telegramIds, 200),
     },
   };
 }
 
-// The hard drive stays server-side; only the Telegram order message shows it.
+// The hard drive and extra Telegram IDs stay server-side.
 const publicView = (data) => ({
-  settings: data.settings,
-  games: data.games.map(({ id, title, price, category, image }) => ({ id, title, price, category, image })),
+  settings: { name: data.settings.name, currency: data.settings.currency },
+  games: data.games.map(({ id, title, price, category, image, download }) => ({ id, title, price, category, image, download })),
 });
 
 async function readStore(env) {

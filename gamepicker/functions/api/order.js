@@ -9,10 +9,7 @@ const money = (amount, currency) => `${Number(amount || 0).toLocaleString('en-US
 // Price and title come from the saved store, never from the request.
 export async function onRequestPost({ request, env }) {
   const token = String(env.TELEGRAM_BOT_TOKEN || '').trim();
-  const chatId = String(env.TELEGRAM_CHAT_ID || '').trim();
-  if (!token || !chatId) {
-    return json({ error: 'telegram-not-configured' }, 503);
-  }
+  if (!token) return json({ error: 'telegram-not-configured' }, 503);
 
   let body;
   try {
@@ -37,6 +34,14 @@ export async function onRequestPost({ request, env }) {
   }
 
   const currency = store.settings?.currency || 'د.ع';
+
+  // Main owner chat plus any extra IDs saved from the owner page.
+  const chatIds = [...new Set([
+    ...String(env.TELEGRAM_CHAT_ID || '').split(/[\s,]+/),
+    ...String(store.settings?.telegramIds || '').split(/[\s,]+/),
+  ].map((id) => id.trim()).filter((id) => /^-?\d+$/.test(id)))];
+  if (!chatIds.length) return json({ error: 'telegram-not-configured' }, 503);
+
   const lines = (Array.isArray(store.games) ? store.games : [])
     .filter((game) => wanted.has(game.id))
     .map((game) => {
@@ -60,12 +65,15 @@ export async function onRequestPost({ request, env }) {
 
   try {
     // shortcut: no per-visitor throttle; add Turnstile or a D1 counter if the bot gets spammed.
-    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text: message, disable_web_page_preview: true }),
-    });
-    if (!res.ok) return json({ error: 'telegram-failed' }, 502);
+    const results = await Promise.all(chatIds.map((chatId) =>
+      fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ chat_id: chatId, text: message, disable_web_page_preview: true }),
+      }).then((r) => r.ok).catch(() => false)
+    ));
+    // One bad ID must not make the customer retry (and duplicate the order).
+    if (!results.some(Boolean)) return json({ error: 'telegram-failed' }, 502);
   } catch {
     return json({ error: 'telegram-failed' }, 502);
   }

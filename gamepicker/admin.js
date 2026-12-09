@@ -62,6 +62,7 @@ function gameRow(game, open = false, isNew = false) {
           </div>
           <input data-f="image" dir="ltr" value="${esc(game.image)}" maxlength="500" placeholder="أو الصق رابط الصورة">
         </div>
+        <label class="check-label download-field"><input data-f="download" type="checkbox"${game.download ? ' checked' : ''}> متاحة للتحميل (تظهر في صفحة التحميل)</label>
       </div>
       <button class="delete-btn" type="button" data-del>حذف اللعبة</button>
     </details>`;
@@ -147,6 +148,7 @@ async function uploadPhoto(row, file) {
 function renderSettings() {
   $('#s-name').value = settings.name || '';
   $('#s-currency').value = settings.currency || '';
+  $('#s-telegram-ids').value = settings.telegramIds || '';
   $('#shop-name').textContent = settings.name || 'مكتبة ألعاب PS4';
 }
 
@@ -160,6 +162,7 @@ function collectGames() {
       category: value('category').trim(),
       drive: value('drive').trim(),
       image: value('image').trim(),
+      download: row.querySelector('[data-f="download"]').checked,
     };
   });
 }
@@ -170,6 +173,7 @@ function currentState() {
     settings: {
       name: $('#s-name').value.trim(),
       currency: $('#s-currency').value.trim(),
+      telegramIds: $('#s-telegram-ids').value.trim(),
     },
   });
 }
@@ -274,6 +278,7 @@ async function boot() {
     const nextSettings = {
       name: $('#s-name').value.trim(),
       currency: $('#s-currency').value.trim(),
+      telegramIds: $('#s-telegram-ids').value.trim(),
     };
 
     try {

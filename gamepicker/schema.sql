@@ -10,4 +10,4 @@ CREATE TABLE IF NOT EXISTS cover_images (
 );
 
 INSERT OR IGNORE INTO store (id, data)
-VALUES (1, '{"games":[],"settings":{"name":"مكتبة ألعاب PS4","currency":"د.ع"}}');
+VALUES (1, '{"games":[],"settings":{"name":"مكتبة ألعاب PS4","currency":"د.ع","telegramIds":""}}');
